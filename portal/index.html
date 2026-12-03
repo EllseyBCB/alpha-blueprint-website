@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="de" data-app="portal" data-thema="system">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rd0gik+gNeLnXk8B7T8/0QSl2HdC+/4ptmpwSNWNWTs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://vernkyijbvbfeqcuhxzp.supabase.co; font-src 'self'; connect-src https://vernkyijbvbfeqcuhxzp.supabase.co; frame-src https://vernkyijbvbfeqcuhxzp.supabase.co; media-src https://vernkyijbvbfeqcuhxzp.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-DB0fPtZBN3R/Hcyr7vZH2lZkMXUE8VBURdxyrOWV0nE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://vernkyijbvbfeqcuhxzp.supabase.co; font-src 'self'; connect-src https://vernkyijbvbfeqcuhxzp.supabase.co; frame-src https://vernkyijbvbfeqcuhxzp.supabase.co; media-src https://vernkyijbvbfeqcuhxzp.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -1148,6 +1148,20 @@ function api(aktion, daten) {
     if (r.status === 401) { sitzungWeg(); location.reload(); }
     if (!r.ok || j.fehler) throw new Error(j.fehler || ("Fehler " + r.status)); return j; }); });
 }
+/* Nur für das CRM von Alpha Blueprint: Portal ist offen, der Chat ist zu sehen, es wird gerade geschrieben.
+   Geht nur in eine Richtung; im Portal wird davon nichts angezeigt, und Verwalter-Zugänge melden nichts. */
+var tipptZuletzt = 0;
+function puls(tippt) {
+  if (S.admin || !S.P || document.hidden) return;
+  if (tippt === true) { if (Date.now() - tipptZuletzt < 4000) return; tipptZuletzt = Date.now(); }
+  if (tippt === false) tipptZuletzt = 0;
+  try {
+    fetch(S.P.api.url.replace(/kundenportal$/, "crm-chat"), {
+      method: "POST", headers: { "content-type": "application/json", "x-portal-sitzung": S.P.api.sitzung },
+      body: JSON.stringify({ aktion: "puls", liest: S.sicht === "nachrichten", tippt: tippt }),
+    }).catch(function () {});
+  } catch (x) {}
+}
 function hochladen(link, datei, fortschritt) {
   return new Promise(function (ok, nein) {
     var r = new XMLHttpRequest();
@@ -1539,7 +1553,7 @@ var TUN = {
   senden: function (b) {
     var t = S.entwurf.nachricht.trim(); if (!t) return;
     b.disabled = true;
-    api("nachricht", { text: t }).then(function (j) { S.entwurf.nachricht = ""; S.stand.nachrichten.push(j.nachricht); zeichnen(); var f = document.querySelector('[data-entwurf="nachricht"]'); if (f) f.focus(); },
+    api("nachricht", { text: t }).then(function (j) { S.entwurf.nachricht = ""; puls(false); S.stand.nachrichten.push(j.nachricht); zeichnen(); var f = document.querySelector('[data-entwurf="nachricht"]'); if (f) f.focus(); },
       function (f) { b.disabled = false; melden(f.message, true); });
   },
   dateiWaehlen: function () { document.getElementById("bereitDatei").click(); },
@@ -1630,7 +1644,7 @@ function verdrahten() {
     if (b.type === "checkbox") b.onchange = function () { TUN[b.dataset.tun](b); };
     else b.onclick = function () { TUN[b.dataset.tun](b); };
   });
-  w.querySelectorAll("[data-sicht]").forEach(function (b) { b.onclick = function () { S.sicht = b.dataset.sicht; S.bestaetigen = null; zeichnen(); window.scrollTo(0, 0); }; });
+  w.querySelectorAll("[data-sicht]").forEach(function (b) { b.onclick = function () { S.sicht = b.dataset.sicht; S.bestaetigen = null; zeichnen(); window.scrollTo(0, 0); puls(); }; });
   w.querySelectorAll("[data-gehe]").forEach(function (b) { b.onclick = function () { S.sicht = "unterlagen"; zeichnen(); var z = document.getElementById("abschnitt-" + b.dataset.gehe); if (z) z.scrollIntoView(); }; });
   w.querySelectorAll("[data-kunde]").forEach(function (b) { b.onclick = function () { S.kunde = b.dataset.kunde; S.stand = null; S.sicht = "nachrichten"; S.bestaetigen = null; laden(); uebersichtLaden(); }; });
   w.querySelectorAll("[data-antwort]").forEach(function (t) {
@@ -1704,7 +1718,7 @@ function verdrahten() {
     if (gab) antwortSetzen(id, ""); else { clearTimeout(speichernUhr[id]); delete S.entwurf.antworten[id]; zeichnen(); }
   }; });
   w.querySelectorAll("[data-entwurf]").forEach(function (t) {
-    t.oninput = function () { S.entwurf[t.dataset.entwurf] = t.value; };
+    t.oninput = function () { S.entwurf[t.dataset.entwurf] = t.value; if (t.dataset.entwurf === "nachricht") puls(true); };
     if (t.dataset.entwurf === "nachricht") t.onkeydown = function (e) { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); TUN.senden(w.querySelector('[data-tun="senden"]')); } };
   });
   w.querySelectorAll("[data-waehlen]").forEach(function (b) {
@@ -1732,11 +1746,11 @@ function starten(P) {
   DU = !S.admin && !!P.kunde && P.kunde.anrede === "du";
   document.title = S.admin ? "Kundenportal · Verwaltung" : "Kundenportal · " + P.kunde.kurzname;
   if (S.admin) { S.sicht = "nachrichten"; zeichnen(); uebersichtLaden(); if (P.kunden.length === 1) { S.kunde = P.kunden[0].kennung; laden(); } }
-  else { zeichnen(); laden(); wLaden(); }
+  else { zeichnen(); laden(); wLaden(); puls(); document.addEventListener("visibilitychange", function () { puls(); }); }
   /* Neue Nachrichten und Dateien ohne Neuladen: alle 30 Sekunden, solange das Fenster sichtbar ist. */
   setInterval(function () {
     if (document.hidden || S.uploads.some(function (u) { return u.stand === "laeuft"; })) return;
-    laden(true); if (S.admin) uebersichtLaden(); else if (!W.laeuft && S.bestaetigen === null && S.sicht !== "wuensche") wLaden(); else if (S.sicht === "wuensche" && !W.neu.titel && !W.neu.beschreibung && S.bestaetigen === null) wLaden();
+    puls(); laden(true); if (S.admin) uebersichtLaden(); else if (!W.laeuft && S.bestaetigen === null && S.sicht !== "wuensche") wLaden(); else if (S.sicht === "wuensche" && !W.neu.titel && !W.neu.beschreibung && S.bestaetigen === null) wLaden();
   }, 30000);
   window.addEventListener("beforeunload", function (e) { if (S.uploads.some(function (u) { return u.stand === "laeuft"; })) { e.preventDefault(); e.returnValue = ""; } });
 }
