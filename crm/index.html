@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="de" data-app="crm" data-glas data-thema="system">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-CYD4/is+1sz/HZR0Bjluq2sXF7W+zSsMFZKU4Gs0T2U='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://vernkyijbvbfeqcuhxzp.supabase.co; font-src 'self'; connect-src https://vernkyijbvbfeqcuhxzp.supabase.co; frame-src https://vernkyijbvbfeqcuhxzp.supabase.co; media-src https://vernkyijbvbfeqcuhxzp.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-roP3l6T3AMA668w1/uUeoSbzPuFK/6GxAbzkZjAesGQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://vernkyijbvbfeqcuhxzp.supabase.co; font-src 'self'; connect-src https://vernkyijbvbfeqcuhxzp.supabase.co; frame-src https://vernkyijbvbfeqcuhxzp.supabase.co; media-src https://vernkyijbvbfeqcuhxzp.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -239,7 +239,20 @@ select{font:500 14.5px var(--schrift);color:var(--text);background:var(--karte);
 #vorschau table{border-collapse:collapse;font-size:13px;background:var(--karte);margin:0;align-self:flex-start}
 #vorschau td,#vorschau th{border:1px solid var(--linie);padding:5px 8px;white-space:nowrap}
 #vorschau th{background:var(--karte2);position:sticky;top:0}
-@media (max-width:600px){#vorschau{padding:0}#vorschau .rahmen-v{border-radius:0}}
+#vorschau .blatt{background:#fff;color:#111;margin:22px auto;padding:44px 52px;width:min(820px,calc(100% - 28px));align-self:flex-start;box-shadow:0 1px 6px rgba(16,24,40,.14);font:11pt/1.45 Calibri,"Segoe UI",Helvetica,Arial,sans-serif;overflow-wrap:anywhere}
+#vorschau .blatt .abs{min-height:1em;margin:0 0 6px}
+#vorschau .blatt .u1{font-size:20pt;font-weight:700;margin:10px 0}
+#vorschau .blatt .u2{font-size:15pt;font-weight:700;margin:10px 0 6px}
+#vorschau .blatt .u3,#vorschau .blatt .u4,#vorschau .blatt .u5,#vorschau .blatt .u6{font-size:12pt;font-weight:700;margin:8px 0 4px}
+#vorschau .blatt img{max-width:100%;max-height:none;margin:0;display:inline-block;vertical-align:middle}
+#vorschau .blatt table{width:100%;margin:8px 0;font-size:inherit;background:none}
+#vorschau .blatt td{white-space:normal;vertical-align:top;border-color:#c9ced6}
+#vorschau .blatt .umbruch{border:0;border-top:1px dashed #c9ced6;margin:26px -52px}
+#vorschau .blatthinweis{font:12.5px/1.4 var(--schrift,system-ui);color:#6b7280;margin:0 0 16px}
+#vorschau .mappe{align-self:flex-start;padding:14px;min-width:100%}
+#vorschau .mappe .blattname{margin:14px 0 8px;font-size:14px}
+#vorschau .mappe .blattname:first-child{margin-top:0}
+@media (max-width:600px){#vorschau{padding:0}#vorschau .rahmen-v{border-radius:0}#vorschau .blatt{padding:22px 18px;margin:0;width:100%}}
 
 /* ---------------- Logo groß, QR, Anmeldung */
 .marke.gross{font-size:19px;gap:13px}
@@ -897,9 +910,10 @@ function sicherheitVerdrahten() {
 
 /* ===================================================================== Vorschau
  * Jeder Link auf eine Datei im Speicher öffnet sich hier über der Seite statt als Download.
- * PDF, Bilder, Text/CSV, Audio, Video lassen sich anzeigen. Word/Excel/PowerPoint kann
- * ein Browser nicht selbst darstellen; ein Online-Betrachter (Microsoft, Google) würde
- * die Kundendatei an Dritte geben, also gibt es dort nur Herunterladen.
+ * PDF, Bilder, Text/CSV, Audio, Video zeigt der Browser selbst. Word (.docx) und Excel (.xlsx)
+ * liest die Seite hier im Browser aus (Text, Tabellen, Bilder; kein Seitenlayout). Ein
+ * Online-Betrachter (Microsoft, Google) würde die Kundendatei an Dritte geben, also keiner.
+ * Alte Formate (.doc, .xls) und PowerPoint: nur Herunterladen.
  * Cmd/Strg-Klick öffnet wie gewohnt einen neuen Tab.
  */
 function dateinameAusLink(url) {
@@ -908,6 +922,8 @@ function dateinameAusLink(url) {
 function vorschauArt(name) {
   var e = (/\.([a-z0-9]{1,5})$/i.exec(name || "") || [0, ""])[1].toLowerCase();
   if (e === "pdf") return "pdf";
+  if (e === "docx" || e === "docm" || e === "dotx") return "word";
+  if (e === "xlsx" || e === "xlsm") return "excel";
   if (["png", "jpg", "jpeg", "gif", "webp", "svg", "heic", "bmp"].indexOf(e) !== -1) return e === "heic" ? "ohne" : "bild";
   if (["txt", "md", "json", "log", "xml", "rtf"].indexOf(e) !== -1) return "text";
   if (e === "csv" || e === "tsv") return "csv";
@@ -921,6 +937,124 @@ function csvTabelle(t) {
   var trenn = [";", "\t", ","].map(function (k) { return [k, zeilen[0].split(k).length]; }).sort(function (a, b) { return b[1] - a[1]; })[0][0];
   return "<table>" + zeilen.map(function (z, i) { var c = i ? "td" : "th"; return "<tr>" + z.split(trenn).map(function (x) { return "<" + c + ">" + esc(x.replace(/^"|"$/g, "")) + "</" + c + ">"; }).join("") + "</tr>"; }).join("") + "</table>";
 }
+/* ---- Word und Excel im Browser lesen. Beides sind Zip-Dateien mit XML darin. ---- */
+function zipOeffnen(puffer) {
+  var dv = new DataView(puffer), n = dv.byteLength, e = -1;
+  for (var i = n - 22; i >= Math.max(0, n - 66000); i--) if (dv.getUint32(i, true) === 0x06054b50) { e = i; break; }
+  if (e < 0) throw new Error("kein Zip");
+  var anzahl = dv.getUint16(e + 10, true), p = dv.getUint32(e + 16, true), teile = {}, dek = new TextDecoder();
+  for (var k = 0; k < anzahl && dv.getUint32(p, true) === 0x02014b50; k++) {
+    var nl = dv.getUint16(p + 28, true), xl = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true);
+    teile[dek.decode(new Uint8Array(puffer, p + 46, nl))] = { art: dv.getUint16(p + 10, true), gross: dv.getUint32(p + 20, true), ort: dv.getUint32(p + 42, true) };
+    p += 46 + nl + xl + cl;
+  }
+  function bytes(name) {
+    var t = teile[name]; if (!t) return Promise.resolve(null);
+    var anfang = t.ort + 30 + dv.getUint16(t.ort + 26, true) + dv.getUint16(t.ort + 28, true), roh = new Uint8Array(puffer, anfang, t.gross);
+    if (t.art === 0) return Promise.resolve(roh);
+    if (t.art !== 8 || typeof DecompressionStream === "undefined") return Promise.reject(new Error("Packart"));
+    return new Response(new Blob([roh]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer().then(function (b) { return new Uint8Array(b); });
+  }
+  return { namen: Object.keys(teile), bytes: bytes, text: function (name) { return bytes(name).then(function (b) { return b ? new TextDecoder().decode(b) : ""; }); } };
+}
+var vorschauBlobs = [];
+function wordAlsHtml(puffer) {
+  var zip = zipOeffnen(puffer);
+  return Promise.all([zip.text("word/document.xml"), zip.text("word/_rels/document.xml.rels")]).then(function (x) {
+    if (!x[0]) throw new Error("leer");
+    var doc = new DOMParser().parseFromString(x[0], "application/xml"), ziele = {}, bilder = {};
+    (x[1].match(/<Relationship\b[^>]*>/g) || []).forEach(function (r) {
+      var id = /\bId="([^"]+)"/.exec(r), z = /\bTarget="([^"]+)"/.exec(r);
+      if (id && z && /media\//.test(z[1])) ziele[id[1]] = "word/" + z[1].replace(/^\/?word\//, "").replace(/^\.\//, "");
+    });
+    var typ = { png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", gif: "image/gif", bmp: "image/bmp", svg: "image/svg+xml", webp: "image/webp" };
+    return Promise.all(Object.keys(ziele).map(function (id) {
+      var t = typ[(/\.(\w+)$/.exec(ziele[id]) || [0, ""])[1].toLowerCase()]; if (!t) return null;
+      return zip.bytes(ziele[id]).then(function (b) { if (b) { var u = URL.createObjectURL(new Blob([b], { type: t })); vorschauBlobs.push(u); bilder[id] = u; } }, function () {});
+    })).then(function () {
+      var kind = function (k, name) { for (var c = k.firstElementChild; c; c = c.nextElementSibling) if (c.localName === name) return c; return null; };
+      var wert = function (k, name) { var c = k && kind(k, name); return c ? (c.getAttribute("w:val") || "") : null; };
+      var an = function (k, name) { var w = wert(k, name); return w !== null && w !== "0" && w !== "false" && w !== "none"; };
+      function innen(k) { var aus = ""; for (var c = k.firstElementChild; c; c = c.nextElementSibling) aus += geh(c); return aus; }
+      function geh(k) {
+        var n = k.localName;
+        if (n === "t") return esc(k.textContent);
+        if (n === "tab") return " &emsp;";
+        if (n === "br" || n === "cr") return k.getAttribute("w:type") === "page" ? '<hr class="umbruch">' : "<br>";
+        if (n === "instrText" || n === "delText" || n === "Fallback" || n === "del" || n === "sectPr" || /Pr$/.test(n)) return "";
+        if (n === "blip") { var u = bilder[k.getAttribute("r:embed")]; return u ? '<img src="' + u + '" alt="">' : ""; }
+        if (n === "p") {
+          var pr = kind(k, "pPr"), st = wert(pr, "pStyle") || "", jc = wert(pr, "jc"), art = /^(Titel|Title)$/i.test(st) ? "h1" : (/(?:berschrift|Heading)\s*([1-6])/i.exec(st) || [0, ""])[1];
+          var i = innen(k);
+          return '<div class="abs' + (art ? " u" + (art === "h1" ? 1 : art) : "") + '"' + (jc === "center" || jc === "right" || jc === "both" ? ' style="text-align:' + (jc === "both" ? "justify" : jc) + '"' : "") + ">" + (i || "&nbsp;") + "</div>";
+        }
+        if (n === "r") {
+          var rp = kind(k, "rPr"), stil = "", t = innen(k); if (!t) return "";
+          if (rp) {
+            if (an(rp, "b")) stil += "font-weight:700;"; if (an(rp, "i")) stil += "font-style:italic;"; if (an(rp, "u")) stil += "text-decoration:underline;";
+            var sz = Number(wert(rp, "sz")); if (sz >= 12 && sz <= 144) stil += "font-size:" + sz / 2 + "pt;";
+            var f = wert(rp, "color"); if (f && /^[0-9a-f]{6}$/i.test(f) && !/^(000000|ffffff)$/i.test(f)) stil += "color:#" + f + ";";
+          }
+          return stil ? '<span style="' + stil + '">' + t + "</span>" : t;
+        }
+        if (n === "tbl") return "<table>" + innen(k) + "</table>";
+        if (n === "tr") return "<tr>" + innen(k) + "</tr>";
+        if (n === "tc") { var sp = Number(wert(kind(k, "tcPr"), "gridSpan")); return "<td" + (sp > 1 ? ' colspan="' + sp + '"' : "") + ">" + innen(k) + "</td>"; }
+        return innen(k);
+      }
+      var rumpf = doc.getElementsByTagName("w:body")[0]; if (!rumpf) throw new Error("leer");
+      return '<div class="blatt"><p class="blatthinweis">Vereinfachte Ansicht: Text, Tabellen und Bilder. Briefkopf, Fußzeile und genaues Seitenbild zeigt nur Word.</p>' + innen(rumpf) + "</div>";
+    });
+  });
+}
+function excelAlsHtml(puffer) {
+  var zip = zipOeffnen(puffer), MAXZ = 500, MAXS = 80;
+  var klar = function (t) { return t.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&#(\d+);/g, function (_, n) { return String.fromCodePoint(Number(n)); }).replace(/&amp;/g, "&").replace(/_x000D_/g, ""); };
+  var texte = function (x) { var a = ""; x.replace(/<rPh[\s\S]*?<\/rPh>/g, "").replace(/<t(?:\s[^>]*)?>([\s\S]*?)<\/t>/g, function (_, t) { a += t; }); return klar(a); };
+  var blaetter = zip.namen.filter(function (n) { return /^xl\/worksheets\/sheet\d+\.xml$/.test(n); }).sort(function (a, b) { return parseInt(a.replace(/\D+/g, ""), 10) - parseInt(b.replace(/\D+/g, ""), 10); }).slice(0, 12);
+  if (!blaetter.length) return Promise.reject(new Error("leer"));
+  return Promise.all([zip.text("xl/sharedStrings.xml"), zip.text("xl/styles.xml"), zip.text("xl/workbook.xml")]).then(function (x) {
+    var gemeinsam = []; x[0].replace(/<si>([\s\S]*?)<\/si>|<si\/>/g, function (_, i) { gemeinsam.push(i ? texte(i) : ""); });
+    /* Welche Zellformate sind ein Datum oder eine Uhrzeit? */
+    var eigene = {}; x[1].replace(/<numFmt\b[^>]*numFmtId="(\d+)"[^>]*formatCode="([^"]*)"/g, function (_, id, code) { eigene[id] = code; });
+    var formate = []; ((/<cellXfs[\s\S]*?<\/cellXfs>/.exec(x[1]) || [""])[0].match(/<xf\b[^>]*>/g) || []).forEach(function (xf) {
+      var id = Number((/numFmtId="(\d+)"/.exec(xf) || [0, 0])[1]), code = (eigene[id] || "").replace(/"[^"]*"|\[[^\]]*\]/g, "");
+      formate.push((id >= 14 && id <= 17) || id === 22 ? (id === 22 ? "dz" : "d") : (id >= 18 && id <= 21) || (id >= 45 && id <= 47) ? "z" : /[dy]/i.test(code) ? (/h/i.test(code) ? "dz" : "d") : /h|ss/i.test(code) ? "z" : "");
+    });
+    var zwei = function (n) { return String(n).padStart(2, "0"); };
+    var zeit = function (n) { var m = Math.round((n - Math.floor(n)) * 1440); return zwei(Math.floor(m / 60) % 24) + ":" + zwei(m % 60); };
+    var tag = function (n) { var d = new Date(Math.round((Math.floor(n) - 25569) * 86400000)); return zwei(d.getUTCDate()) + "." + zwei(d.getUTCMonth() + 1) + "." + d.getUTCFullYear(); };
+    var namen = []; x[2].replace(/<sheet\b[^>]*\bname="([^"]*)"/g, function (_, n) { namen.push(klar(n)); });
+    return Promise.all(blaetter.map(function (b) { return zip.text(b); })).then(function (xml) {
+      return '<div class="mappe">' + xml.map(function (blatt, nr) {
+        var re = /<row\b[^>]*>([\s\S]*?)<\/row>/g, m, zeilen = [], mehr = false, breit = 0;
+        while ((m = re.exec(blatt))) {
+          if (zeilen.length >= MAXZ) { mehr = true; break; }
+          var z = [], zr = /<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g, c;
+          while ((c = zr.exec(m[1]))) {
+            var ref = (/\br="([A-Z]+)\d+"/.exec(c[1]) || [0, ""])[1], sp = 0; for (var i = 0; i < ref.length; i++) sp = sp * 26 + ref.charCodeAt(i) - 64;
+            if (sp < 1 || sp > MAXS) continue;
+            var art = (/\bt="(\w+)"/.exec(c[1]) || [0, ""])[1], v = (/<v>([\s\S]*?)<\/v>/.exec(c[2] || "") || [0, undefined])[1], w = "";
+            if (art === "s") w = gemeinsam[Number(v)] || ""; else if (art === "inlineStr") w = texte(c[2] || ""); else if (art === "b") w = v === "1" ? "ja" : "nein";
+            else if (v !== undefined) {
+              w = klar(v); var f = formate[Number((/\bs="(\d+)"/.exec(c[1]) || [0, -1])[1])], zahl = Number(w);
+              if (f && art !== "str" && isFinite(zahl) && zahl >= 0 && zahl < 2958466) w = f === "z" ? zeit(zahl) : f === "dz" && zahl % 1 ? tag(zahl) + " " + zeit(zahl) : zahl >= 1 ? tag(zahl) : w;
+              else if (art !== "str" && /^-?\d+\.\d{6,}$/.test(w)) w = String(Math.round(zahl * 10000) / 10000).replace(".", ",");
+            }
+            z[sp - 1] = w;
+          }
+          if (z.length > breit) breit = z.length;
+          zeilen.push(z);
+        }
+        while (zeilen.length && !zeilen[zeilen.length - 1].some(function (q) { return q; })) zeilen.pop();
+        var kopf = '<h4 class="blattname">' + esc(namen[nr] || "Blatt " + (nr + 1)) + "</h4>";
+        if (!zeilen.length) return blaetter.length > 1 ? kopf + '<p class="blatthinweis">Leer.</p>' : '<p class="blatthinweis">Die Tabelle ist leer.</p>';
+        return (blaetter.length > 1 ? kopf : "") + (mehr ? '<p class="blatthinweis">Die ersten ' + MAXZ + " Zeilen. Die ganze Tabelle steht in der Datei (Herunterladen).</p>" : "") +
+          "<table>" + zeilen.map(function (z, i) { var t = i ? "td" : "th", aus = ""; for (var s = 0; s < breit; s++) aus += "<" + t + ">" + esc(z[s] || "") + "</" + t + ">"; return "<tr>" + aus + "</tr>"; }).join("") + "</table>";
+      }).join("") + "</div>";
+    });
+  });
+}
 function vorschauOeffnen(url, name) {
   var v = document.getElementById("vorschau");
   if (!v) { v = document.createElement("div"); v.id = "vorschau"; v.hidden = true; document.body.appendChild(v); }
@@ -930,7 +1064,7 @@ function vorschauOeffnen(url, name) {
     : art === "bild" ? '<img src="' + esc(url) + '" alt="' + esc(name) + '">'
     : art === "audio" ? '<audio controls autoplay src="' + esc(url) + '"></audio>'
     : art === "video" ? '<video controls src="' + esc(url) + '"></video>'
-    : art === "text" || art === "csv" ? '<pre>Lädt …</pre>'
+    : art === "text" || art === "csv" || art === "word" || art === "excel" ? '<pre>Lädt …</pre>'
     : '<div class="ohne"><div style="font-size:34px;margin-bottom:8px">📄</div><b>' + esc(name) + '</b><p>Diese Dateiart kann der Browser nicht selbst anzeigen. Bitte herunterladen und mit Word, Excel oder dem passenden Programm öffnen.</p><a class="knopf haupt" href="' + esc(laden) + '">Herunterladen</a></div>';
   v.innerHTML = '<div class="rahmen-v" role="dialog" aria-modal="true" aria-label="' + esc(name) + '"><div class="kopf-v"><span class="name">' + esc(name) + '</span>' +
     '<a class="knopf klein" href="' + esc(laden) + '">Herunterladen</a><a class="knopf klein" href="' + esc(url) + '" target="_blank" rel="noopener">In neuem Tab</a>' +
@@ -938,6 +1072,15 @@ function vorschauOeffnen(url, name) {
   v.hidden = false; document.body.style.overflow = "hidden";
   v.querySelector("[data-vorschauzu]").onclick = vorschauZu;
   v.onclick = function (ev) { if (ev.target === v) vorschauZu(); };
+  if (art === "word" || art === "excel") {
+    var ohneAnzeige = function () {
+      var ziel = v.querySelector(".inhalt-v"); if (!ziel) return;
+      ziel.innerHTML = '<div class="ohne"><div style="font-size:34px;margin-bottom:8px">📄</div><b>' + esc(name) + '</b><p>Diese Datei ließ sich hier nicht anzeigen. Bitte herunterladen.</p><a class="knopf haupt" href="' + esc(laden) + '">Herunterladen</a></div>';
+    };
+    fetch(url).then(function (r) { if (!r.ok) throw new Error("Laden"); return r.arrayBuffer(); })
+      .then(function (b) { return art === "word" ? wordAlsHtml(b) : excelAlsHtml(b); })
+      .then(function (h) { var ziel = v.querySelector(".inhalt-v"); if (ziel && !v.hidden && v.querySelector(".name").textContent === name) ziel.innerHTML = h; }, ohneAnzeige);
+  }
   if (art === "text" || art === "csv") {
     fetch(url).then(function (r) { return r.text(); }).then(function (t) {
       var ziel = v.querySelector(".inhalt-v"); if (!ziel) return;
@@ -945,7 +1088,10 @@ function vorschauOeffnen(url, name) {
     }, function () { var p = v.querySelector("pre"); if (p) p.textContent = "Die Datei ließ sich nicht laden."; });
   }
 }
-function vorschauZu() { var v = document.getElementById("vorschau"); if (v) { v.hidden = true; v.innerHTML = ""; } document.body.style.overflow = ""; }
+function vorschauZu() {
+  var v = document.getElementById("vorschau"); if (v) { v.hidden = true; v.innerHTML = ""; } document.body.style.overflow = "";
+  vorschauBlobs.splice(0).forEach(function (u) { URL.revokeObjectURL(u); });
+}
 document.addEventListener("keydown", function (e) { if (e.key === "Escape") vorschauZu(); });
 document.addEventListener("click", function (e) {
   var a = e.target.closest && e.target.closest('a[href*="/storage/v1/object/sign/"]');
