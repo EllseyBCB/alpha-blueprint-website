@@ -470,7 +470,7 @@ main { display: block; }
 
 /* ── Fuß ──────────────────────────────────────────────────────────────── */
 .fuss { border-top: 1px solid var(--linie); background: #000000; padding: 80px 0 calc(40px + env(safe-area-inset-bottom)); font-size: .95rem; }
-.fuss .raster { display: grid; grid-template-columns: 1.4fr repeat(3, 1fr); gap: 40px; }
+.fuss .raster { display: grid; grid-template-columns: 1.4fr repeat(4, 1fr); gap: 32px; }
 .fuss h2 { font-family: var(--mono); font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: var(--sehr-leise); font-weight: 500; margin-bottom: 16px; }
 .fuss ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 9px; }
 .fuss a { color: var(--leise); text-decoration: none; }

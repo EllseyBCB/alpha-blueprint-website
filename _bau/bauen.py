@@ -68,6 +68,8 @@ FUSS_SPALTEN = [
     ("Produkte", [("/alpha-prime/", "Alpha Prime"), ("/alpha-automation/", "Alpha Automation"), ("/leistungen.html", "Alle Leistungen")]),
     ("Leistungen", [("/ki-beratung.html", "KI-Beratung"), ("/workflow-automationen.html", "Prozessautomatisierung"),
                     ("/ablauf.html", "Ablauf"), ("/faq.html", "Häufige Fragen")]),
+    ("Branchen", [("/ki-hausverwaltung.html", "Hausverwaltung"), ("/ki-bildungstraeger.html", "Bildungsträger"),
+                  ("/ki-fahrschule.html", "Fahrschule"), ("/branchen.html", "Alle Branchen")]),
     ("Alpha Blueprint", [("/ueber-uns.html", "Über mich"), ("/ratgeber.html", "Ratgeber"), ("/checkliste.html", "KI-Checkliste"),
                          ("/kontakt.html", "Kontakt"), ("/impressum.html", "Impressum"), ("/datenschutz.html", "Datenschutz")]),
 ]

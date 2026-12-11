@@ -12,6 +12,12 @@
 - [Alle Leistungen](https://alphablueprint.de/leistungen.html)
 - [Ablauf](https://alphablueprint.de/ablauf.html) und [Häufige Fragen](https://alphablueprint.de/faq.html)
 
+## Branchen
+- [KI für Hausverwaltungen](https://alphablueprint.de/ki-hausverwaltung.html): Serienbriefe an Eigentümer aus eigenen Vorlagen, Postfach mit Antwortentwürfen, Schadensmeldungen, Auskünfte zu Objekten und Eigentümern.
+- [KI für Bildungsträger](https://alphablueprint.de/ki-bildungstraeger.html): Anwesenheitsauswertung aus Zoom-Berichten, Fehlzeiten-Bescheinigungen, Weiterbildungsanträge, Kursbefragung, Auditvorbereitung.
+- [KI für Fahrschulen](https://alphablueprint.de/ki-fahrschule.html): Unterlagen auf Zuruf aus eigenen Vorlagen, Terminerinnerungen, vorbereitetes Postfach.
+- [Alle Branchen](https://alphablueprint.de/branchen.html)
+
 ## Ratgeber
 - [Diese 3 Prozesse sollte jedes KMU zuerst automatisieren](https://alphablueprint.de/ratgeber-prozesse-automatisieren.html)
 - [KI im Mittelstand: Wo sich der Einstieg wirklich lohnt](https://alphablueprint.de/ratgeber-ki-mittelstand.html)
