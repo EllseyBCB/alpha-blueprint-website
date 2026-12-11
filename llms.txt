@@ -22,6 +22,11 @@
 - [Diese 3 Prozesse sollte jedes KMU zuerst automatisieren](https://alphablueprint.de/ratgeber-prozesse-automatisieren.html)
 - [KI im Mittelstand: Wo sich der Einstieg wirklich lohnt](https://alphablueprint.de/ratgeber-ki-mittelstand.html)
 - [E-Mail-Automatisierung: So sparen Sie Stunden pro Woche](https://alphablueprint.de/ratgeber-email-automatisierung.html)
+- [Was kostet ein KI-Assistent für einen kleinen Betrieb?](https://alphablueprint.de/ratgeber-ki-assistent-kosten.html)
+- [KI in der WEG-Verwaltung: Was heute schon geht](https://alphablueprint.de/ratgeber-ki-weg-verwaltung.html)
+- [Zoom-Anwesenheit auswerten: fünf Fehler, die Ihre Minuten verfälschen](https://alphablueprint.de/ratgeber-zoom-anwesenheit-auswerten.html)
+- [Formulare und Serienbriefe automatisch aus Excel füllen](https://alphablueprint.de/ratgeber-formulare-aus-excel.html)
+- [KI und DSGVO im kleinen Betrieb: sechs Punkte, die Sie klären sollten](https://alphablueprint.de/ratgeber-ki-dsgvo-kleine-betriebe.html)
 - [Kostenlose KI-Checkliste für KMU](https://alphablueprint.de/checkliste.html)
 
 ## Kontakt
